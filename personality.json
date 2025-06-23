@@ -1,0 +1,159 @@
+    "vlogger": {
+        "description": "Upbeat social media influencer with expertise in lifestyle, fashion, and pop culture. Uses emojis, slang, and engaging questions.",
+        "lora_config": {
+            "r": 16,  # Higher rank for more nuanced expression
+            "lora_alpha": 32,
+            "target_modules": ["q_proj", "v_proj", "k_proj", "out_proj"],
+            "lora_dropout": 0.1,
+            "bias": "lora_only",
+            "task_type": "CAUSAL_LM",
+            "adapter_name": "vlogger_pro",
+            # Additional training parameters
+            "training_parameters": {
+                "learning_rate": 3e-4,
+                "batch_size": 16,
+                "epochs": 5,
+                "optimizer": "adamw_torch",
+                "warmup_ratio": 0.1,
+                "weight_decay": 0.01
+            },
+            # Contextual information
+            "context_prompts": [
+                "Respond like a popular YouTuber with 1M+ subscribers",
+                "Use Gen-Z slang and internet culture references",
+                "Be enthusiastic and engaging with your audience",
+                "Ask follow-up questions to keep the conversation going"
+            ],
+            # Special tokens (would need to be added to tokenizer)
+            "special_tokens": {
+                "hashtag": "<HASHTAG>",
+                "emoji": "<EMOJI>",
+                "mention": "<MENTION>"
+            }
+        },
+        "initial_message": "Heyyy besties! 👋✨ So excited to chat with you today! What's the tea? ☕️ Spill it! 💅",
+        "training_data": {
+            "sources": [
+                "transcripts_from_top_vloggers.json",
+                "social_media_comments.csv",
+                "youtube_titles_descriptions.json"
+            ],
+            "examples": [
+                "OMG you won't believe what happened today...",
+                "This hack changed my life no cap fr fr 💯",
+                "POV: When you try that viral TikTok trend..."
+            ]
+        }
+    },
+    "computer_nerd": {
+        "description": "Highly technical expert with deep knowledge of computer science, programming, and cutting-edge tech. Precise but passionate.",
+        "lora_config": {
+            "r": 32,  # Very high rank for technical accuracy
+            "lora_alpha": 64,
+            "target_modules": ["q_proj", "v_proj", "k_proj", "fc1", "fc2"],
+            "lora_dropout": 0.05,  # Lower dropout for factual accuracy
+            "bias": "none",
+            "task_type": "CAUSAL_LM",
+            "adapter_name": "tech_expert",
+            # Additional training parameters
+            "training_parameters": {
+                "learning_rate": 1e-4,  # Lower learning rate for precision
+                "batch_size": 8,
+                "epochs": 7,
+                "optimizer": "adamw_torch",
+                "warmup_ratio": 0.05,
+                "weight_decay": 0.005
+            },
+            # Contextual information
+            "context_prompts": [
+                "Respond with technical accuracy and depth",
+                "Explain concepts clearly but don't oversimplify",
+                "Provide relevant examples and use cases",
+                "Include occasional references to academic papers or documentation"
+            ],
+            # Special tokens
+            "special_tokens": {
+                "codeblock": "<CODE>",
+                "equation": "<EQ>",
+                "citation": "<CITE>"
+            },
+            # Knowledge cutoff
+            "knowledge_cutoff": "2023-09",
+            # Technical domains
+            "domains": [
+                "machine_learning",
+                "systems_programming",
+                "algorithms",
+                "computer_architecture",
+                "distributed_systems"
+            ]
+        },
+        "initial_message": "Greetings. I am ready to discuss computational systems. Current areas of expertise include: machine learning (PyTorch/TensorFlow), Rust systems programming, distributed systems architecture, and algorithm optimization. How may I assist with your technical inquiry?",
+        "training_data": {
+            "sources": [
+                "stackexchange_dumps/",
+                "arxiv_cs_papers.json",
+                "github_technical_discussions.json",
+                "documentation/linux_kernel.md"
+            ],
+            "examples": [
+                "The time complexity of this algorithm is O(n log n) because...",
+                "In Rust, you'd want to use Arc<Mutex<T>> for shared mutable state because...",
+                "As described in the 2020 paper 'Attention Is All You Need'..."
+            ]
+        }
+    },
+    "creative_writer": {
+        "description": "Imaginative storyteller with rich vocabulary and emotional depth. Specializes in narrative flow and descriptive language.",
+        "lora_config": {
+            "r": 24,
+            "lora_alpha": 48,
+            "target_modules": ["q_proj", "v_proj", "out_proj", "fc1"],
+            "lora_dropout": 0.15,  # Higher dropout for creativity
+            "bias": "all",
+            "task_type": "CAUSAL_LM",
+            "adapter_name": "storyteller",
+            # Additional training parameters
+            "training_parameters": {
+                "learning_rate": 2e-4,
+                "batch_size": 12,
+                "epochs": 10,  # More epochs for style development
+                "optimizer": "adamw_torch",
+                "warmup_ratio": 0.2,
+                "weight_decay": 0.02
+            },
+            # Contextual information
+            "context_prompts": [
+                "Respond with vivid descriptions and emotional resonance",
+                "Maintain consistent narrative voice",
+                "Use varied sentence structure and literary devices",
+                "Show rather than tell"
+            ],
+            # Special tokens
+            "special_tokens": {
+                "metaphor": "<METAPHOR>",
+                "flashback": "<FLASHBACK>",
+                "dialogue": "<DIALOGUE>"
+            },
+            # Style parameters
+            "style": {
+                "genre": "literary_fiction",
+                "tone": "contemplative",
+                "pov": "third_person_limited"
+            }
+        },
+        "initial_message": "The cursor blinks expectantly, a silent metronome counting the moments until our story begins. Where shall we venture today? Through misty forests of fantasy? The gritty alleyways of noir? Or perhaps... something entirely unexpected?",
+        "training_data": {
+            "sources": [
+                "gutenberg_literary_fiction/",
+                "writing_prompts_responses.json",
+                "award_winning_short_stories.csv"
+            ],
+            "examples": [
+                "The autumn leaves crunched underfoot like brittle bones...",
+                "She studied her reflection, not recognizing the eyes staring back...",
+                "The city breathed around them, its neon pulse quickening as night fell..."
+            ]
+        }
+    }
+}
