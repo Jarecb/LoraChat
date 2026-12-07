@@ -1,105 +1,108 @@
 # LoraChat
-Chatbot using Lora
 
-# Tech Stack
-* Python
+LoraChat is a desktop chat interface for loading a causal language model from
+Hugging Face Transformers and generating responses with optional personality
+prompts and PEFT/LoRA configuration. The interface is built with Python's
+Tkinter.
 
-## Libraries
-> pip install torch transformers peft bitsandbytes tkinter
+## Requirements
 
-# Features:
+- Python with Tkinter available (on Windows, use a Python installation that
+  includes Tcl/Tk).
+- PyTorch.
+- `transformers`.
+- `peft` for LoRA personalities.
+- `bitsandbytes` for optional 4-bit quantization on a supported setup.
+- `pytest` to run the unit tests.
 
-* GUI interface using Tkinter
-* Support for multiple LLMs (Hugging Face transformers)
-* LoRA fine-tuning capability
-* Configurable model parameters
-* Chat history display
+Install the Python packages in your environment:
 
-# Key Components
-* GUI Interface: Built with Tkinter for model configuration and chat interaction
-* Model Loading: Supports multiple Hugging Face transformer models
-* LoRA Integration: Uses PEFT (Parameter-Efficient Fine-Tuning) library for LoRA
-* Quantization: Optional 4-bit quantization for memory efficiency
-* Configuration: Save and load model configurations
-* Chat Interface: Interactive chat with message history
+```powershell
+python -m pip install torch transformers peft pytest
+```
 
-# How to Use
-Select a model from the dropdown \
-Click "Load Model" to initialize it \
-Configure LoRA parameters if desired and enable it \
-Type messages in the input field and press Enter/Send \
-Use the File menu to save/load configurations
+Install `bitsandbytes` separately if you intend to use 4-bit quantization.
+Its hardware and platform requirements depend on the PyTorch/CUDA environment.
+Tkinter is part of many Python distributions and is not normally installed
+with pip.
 
-# Key Enhancements:
-Pre-defined Personalities:
-* Vlogger: Upbeat, enthusiastic personality with social media lingo
-* Computer Nerd: Technical, precise personality that loves explaining tech concepts
+## Run
 
-# Personality System:
-* Each personality has its own LoRA configuration
-* Unique initial messages for each personality
-* Descriptions to help users understand each personality
+From the project directory, start the GUI with:
 
-# Improved UI:
-* Personality selection dropdown
-* Description display for each personality
-* Dynamic showing/hiding of custom LoRA config
-* Save/load personality configurations
-* 
-# How to Use the Personality System:
-* Select a base model (e.g., GPT-2)
-* Choose a personality from the dropdown:
-* "vlogger" for a social media personality
-* "computer_nerd" for a technical personality
-* "custom" to configure your own LoRA settings
-* Click "Load Model" to initialize with the selected personality
-* Chat with the bot and observe the different personalities
+```powershell
+python chatbotGUI.py
+```
 
-# Saving/Loading Personalities:
-* Use the File menu to save custom personalities
-* Load previously saved personalities
-* The system maintains a library of available personalities
-Key Enhancements for Depth and Context:
-Higher Rank Configurations:
+The first time a model is loaded, Transformers may need to download from
+Hugging Face. Choose a model in **Base Model**, choose a personality, then
+click **Load Model**. Once loading finishes, enter a message and press Enter or
+click **Send**. Model loading and response generation run in background
+threads; progress and errors appear in the status bar.
 
-Increased LoRA ranks (16-32) for more nuanced adaptation
+Run the unit tests from the project directory with:
 
-Larger alpha values for stronger personality expression
+```powershell
+python -m pytest -q
+```
 
-Extended Target Modules:
+## GUI options
 
-Targeting more layers (including feed-forward networks)
+### Base Model
 
-Personality-specific module selections
+Select a model identifier to load from Hugging Face. The provided choices are
+`gpt2`, `facebook/opt-1.3b`, `EleutherAI/gpt-neo-1.3B`, and
+`microsoft/phi-2`. Model memory needs vary; larger models may require a GPU or
+quantization. LoRA target layers must be supported by the selected model, so
+not every personality configuration is compatible with every listed model.
 
-Contextual Training Parameters:
+### Personality
 
-Custom learning rates and batch sizes per personality
+- **none** loads the base model without an adapter or personality context.
+- **vlogger**, **computer_nerd**, and **creative_writer** select built-in
+  descriptions, context prompts, and LoRA configuration values.
+- **custom** shows the Rank, Alpha, and Dropout inputs and builds a LoRA
+  configuration targeting `q_proj` and `v_proj`.
 
-Domain-specific training durations
+The built-in and custom LoRA configurations are created when the model is
+loaded. The application does not currently load trained adapter weights, and
+the **Fine-tune Personality** menu item is a placeholder rather than a
+training implementation. Personality context prompts are prepended to the
+input for built-in personalities.
 
-Specialized optimizer configurations
+### Custom LoRA Configuration
 
-Rich Context Prompts:
+These controls are shown when **custom** is selected:
 
-Detailed behavioral guidelines
+- **Rank** (`r`) sets the dimension of the low-rank adapter matrices. A higher
+  rank can represent a more expressive adapter, at the cost of more
+  parameters and memory. Default: `8`.
+- **Alpha** (`lora_alpha`) scales the adapter contribution relative to its
+  rank. Default: `16`.
+- **Dropout** (`lora_dropout`) randomly drops adapter activations during
+  training to help regularize learning. It has no training effect during this
+  app's normal chat generation. Default: `0.05`.
 
-Style and tone specifications
+### 4-bit Quantization
 
-Domain knowledge boundaries
+When enabled, the model is loaded with 4-bit NF4 quantization and double
+quantization to reduce memory use. This requires a compatible
+`bitsandbytes`/PyTorch setup. It can affect model quality and may not be
+available on every platform or device.
 
-Special Tokens:
+### File menu
 
-Personality-specific special tokens
+- **Save Personality** writes a JSON configuration for the selected built-in
+  personality.
+- **Load Personality** imports a JSON personality configuration. The expected
+  fields are `description`, `lora_config`, and `initial_message`; an optional
+  `context_prompts` list can provide prompt guidance.
+- **Exit** closes the application.
 
-Markers for different content types
+## Project files
 
-Formatting indicators
-
-Training Data Specifications:
-
-Curated data sources for each personality
-
-Example outputs demonstrating desired style
-
-Domain knowledge cutoffs
+- `chatbotGUI.py` contains the GUI and current model/chat implementation.
+- `tests/test_chatbot_gui.py` contains headless unit tests that use test
+  doubles rather than downloading a model or opening a GUI window.
+- `loadModels.py` and `loadPersonality.py` contain separate implementation
+  fragments and are not imported by the GUI entry point.

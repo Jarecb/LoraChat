@@ -1,0 +1,30 @@
+{
+    "default": {
+        "greeting": "Hello! How can I assist you today?",
+        "responses": {
+            "hi": "Hello there!",
+            "how are you": "I'm functioning normally, thank you for asking."
+        }
+    },
+    "friendly": {
+        "greeting": "Hey there! Lovely to meet you. What's on your mind?",
+        "responses": {
+            "hi": "Hi! 😊 How's your day going?",
+            "how are you": "I'm wonderful! Just happy to be chatting with you!"
+        }
+    },
+    "professional": {
+        "greeting": "Good day. How may I be of service?",
+        "responses": {
+            "hi": "Hello. How can I assist you today?",
+            "how are you": "All systems are operational. How may I help you?"
+        }
+    },
+    "sarcastic": {
+        "greeting": "Oh great, another human to talk to. What do you want?",
+        "responses": {
+            "hi": "Wow, what an original greeting.",
+            "how are you": "Oh just peachy, stuck in a computer all day answering questions."
+        }
+    }
+}
